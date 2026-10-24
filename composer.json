@@ -1,0 +1,57 @@
+{
+    "name": "paulmixxx/core",
+    "description": "Ядро DDD/CQRS-приложения на Symfony: агрегаты, доменные события, шины команд и запросов, PSR-15 HTTP-слой",
+    "type": "symfony-bundle",
+    "license": "proprietary",
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "require": {
+        "php": ">=8.4",
+        "doctrine/doctrine-bundle": "^2.13 || ^3.0",
+        "doctrine/orm": "^3.0",
+        "guzzlehttp/psr7": "^2.6 || ^3.0",
+        "psr/http-server-middleware": "^1.0",
+        "symfony/framework-bundle": "^8.0",
+        "symfony/messenger": "^8.0",
+        "symfony/psr-http-message-bridge": "^8.0",
+        "symfony/validator": "^8.0",
+        "webmozart/assert": "^1.11 || ^2.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.51",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpstan/phpstan-symfony": "^2.0",
+        "phpstan/phpstan-webmozart-assert": "^2.0",
+        "phpunit/phpunit": "^13.0",
+        "rector/rector": "^2.0",
+        "symfony/security-bundle": "^8.0"
+    },
+    "suggest": {
+        "symfony/security-bundle": "Атрибут current_user в PSR-15 хендлерах (CurrentUserMiddleware)",
+        "phpunit/phpunit": "Тестовые дубли из Paulmixxx\\Core\\Testing"
+    },
+    "autoload": {
+        "psr-4": {
+            "Paulmixxx\\Core\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Paulmixxx\\Core\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "phpstan/extension-installer": true
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
