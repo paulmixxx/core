@@ -98,6 +98,33 @@ final readonly class CreateDeckHandler extends AbstractHandler
 
 Свой middleware — сервис с тегом `psr15.middleware` (чем выше `priority`, тем раньше выполняется; `JsonBodyParser` — 10, `CurrentUser` — 5). `CurrentUserMiddleware` подключается, только если в приложении есть SecurityBundle.
 
+### Единый формат ответов Symfony API
+
+Включите режим в конфигурации приложения и укажите `format: 'json'` у маршрутов API.
+
+```yaml
+# config/packages/paulmixxx_core.yaml
+paulmixxx_core:
+    unified_api_responses: true
+```
+
+Используйте `Paulmixxx\Core\Http\ApiResponse::success()` для успешных ответов.
+
+```php
+use Paulmixxx\Core\Http\ApiResponse;
+use Symfony\Component\HttpFoundation\Response;
+
+return ApiResponse::success(
+    data: $result,
+    message: 'Deck created',
+    status: Response::HTTP_CREATED,
+);
+```
+
+Успешные ответы и ошибки содержат `success`, `message`, `data` и `errors`.
+Неиспользуемые поля равны `null`. В режиме единого формата listener сохраняет HTTP-статусы и заголовки исключений и возвращает стандартные сообщения для `5xx`.
+По умолчанию режим выключен. Для остальных маршрутов действует прежний формат доменных ошибок.
+
 ### Тесты
 
 ```php

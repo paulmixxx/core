@@ -14,6 +14,7 @@ use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 final class TestKernel extends Kernel
 {
@@ -55,6 +56,9 @@ final class TestKernel extends Kernel
             'http_method_override' => false,
             'validation' => ['enabled' => true],
         ]);
+        if ('test_unified_api' === $this->environment) {
+            $container->extension('paulmixxx_core', ['unified_api_responses' => true]);
+        }
 
         $services = $container->services();
         $services->defaults()->autowire()->autoconfigure();
@@ -65,5 +69,14 @@ final class TestKernel extends Kernel
         foreach (self::EXPOSED_SERVICES as $id) {
             $services->alias('test.'.$id, $id)->public();
         }
+    }
+
+    private function configureRoutes(RoutingConfigurator $routes): void
+    {
+        $routes->add('validation_error', '/test-api/validation/{_format}')
+            ->controller([TestApiController::class, 'failValidation']);
+        $routes->add('service_unavailable', '/test-api/unavailable')
+            ->defaults(['_format' => 'json'])
+            ->controller([TestApiController::class, 'failUnavailable']);
     }
 }

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Paulmixxx\Core;
 
+use Paulmixxx\Core\Infrastructure\Http\ApiExceptionListener;
 use Paulmixxx\Core\Infrastructure\Http\Middleware\CurrentUserMiddleware;
 use Paulmixxx\Core\Infrastructure\Messenger\Middleware\ValidationMiddleware;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
+use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Symfony\Component\HttpKernel\KernelEvents;
 
 final class CoreBundle extends AbstractBundle
 {
@@ -20,6 +23,12 @@ final class CoreBundle extends AbstractBundle
     public const string EVENT_BUS = 'messenger.bus.default';
 
     protected string $extensionAlias = 'paulmixxx_core';
+
+    public function configure(DefinitionConfigurator $definition): void
+    {
+        $definition->rootNode()->children()
+            ->booleanNode('unified_api_responses')->defaultFalse();
+    }
 
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
@@ -49,6 +58,14 @@ final class CoreBundle extends AbstractBundle
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $container->import('../config/services.php');
+
+        if (true === $config['unified_api_responses']) {
+            // Run after Symfony logs the exception and before it renders the error response.
+            $container->services()->get(ApiExceptionListener::class)
+                ->autoconfigure(false)
+                ->arg('$unifiedApiResponses', true)
+                ->tag('kernel.event_listener', ['event' => KernelEvents::EXCEPTION, 'priority' => -1]);
+        }
 
         /** @var array<string, class-string> $bundles */
         $bundles = $builder->getParameter('kernel.bundles');
